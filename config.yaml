@@ -1,0 +1,43 @@
+# aix-infra-litellm — central model gateway config (dev, devx-cimb-ct-poc).
+#
+# Model names match the Control Tower model list, so the models a developer
+# picks at build question B2 are exactly the names agent keys may call:
+#   gemini-3.5-flash-sg     Gemini 3.5 Flash, Vertex AI asia-southeast1
+#   text-embedding-005-sg   text-embedding-005, Vertex AI asia-southeast1
+# No Gemini model runs in asia-southeast2 (Jakarta) (checked 25 Nov 2026), so
+# Singapore is the nearest region. Control Tower's residency setting decides
+# which risk tiers may use it.
+#
+# Auth to Vertex AI = the gateway's own service account (ADC). Agents never
+# call Vertex AI directly: their accounts have no model access, and each agent
+# key lists only the models approved on its ticket.
+# Removed on purpose: the AI Studio route (gemini/..., outside Vertex AI and
+# its region controls) and the retired "gemini-1.5-*" alias names.
+
+model_list:
+  - model_name: gemini-3.5-flash-sg
+    litellm_params:
+      model: vertex_ai/gemini-3.5-flash
+      vertex_project: "devx-cimb-ct-poc"
+      vertex_location: "asia-southeast1"
+      rpm: 3000
+      tpm: 4000000
+
+  - model_name: text-embedding-005-sg
+    litellm_params:
+      model: vertex_ai/text-embedding-005
+      vertex_project: "devx-cimb-ct-poc"
+      vertex_location: "asia-southeast1"
+
+litellm_settings:
+  drop_params: true
+  set_verbose: false
+  request_timeout: 60
+  num_retries: 2
+
+general_settings:
+  # From Secret Manager secret `litellm-master-key` (never in this file).
+  master_key: os.environ/LITELLM_MASTER_KEY
+  # DATABASE_URL (secret `litellm-db-password`, Cloud SQL athena-litellm-pg)
+  # turns on spend logs, budgets, and virtual keys (pack 08). LiteLLM reads
+  # it from the environment; nothing to set here.
