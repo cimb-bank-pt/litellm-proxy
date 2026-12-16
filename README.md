@@ -1,7 +1,11 @@
 # litellm-proxy (aix-infra-litellm)
 
 Central model gateway (pack ADR 2). Official LiteLLM image (`v1.108.4`) + `config.yaml`.
-Manifest: `AIPC/cloudrun-athena-dev/aix-infra-litellm/service.yaml` (internal ingress).
+Manifest (new platform, 15 Dec 2026): `deploy/ct-litellm.service.yaml`. Service `ct-litellm`:
+internal ingress, Direct VPC egress into `ct-vpc`/`ct-subnet` (no internet), database `litellm` in
+Cloud SQL `ct-pg` through the PSC endpoint. Deploy by hand (not through the agent deploy pipeline):
+`gcloud run services replace deploy/ct-litellm.service.yaml --region asia-southeast2 --project devx-cimb-ct-poc`.
+The old service `aix-infra-litellm` (VPC connector, public-IP database) is no longer used.
 
 Agents reach models only through this gateway. Agent accounts have no Vertex AI
 role; only the gateway account (`sa-athena-litellm-dev`) calls Vertex AI.
